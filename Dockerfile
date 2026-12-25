@@ -1,4 +1,4 @@
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944 AS base
+FROM dhi.io/node:22-alpine3.24-dev@sha256:c1b024de9ef15e3c694cb6b27033b97e068db507d0564feff125620197d7cc26 AS base
 ARG SOURCE_DATE_EPOCH
 ARG TARGETPLATFORM
 ENV TARGETPLATFORM=${TARGETPLATFORM:-linux/amd64}
@@ -35,7 +35,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store CYPRESS_INSTALL_BINARY=0 pnpm 
 
 RUN pnpm build
 
-FROM dhi.io/node:22-alpine3.24-dev@sha256:31a9f092cdf2d7e2eddebf5d80494341daa7efe344f6f5aebce01a5b19ad9944
+FROM dhi.io/node:22-alpine3.24-dev@sha256:c1b024de9ef15e3c694cb6b27033b97e068db507d0564feff125620197d7cc26
 ARG SOURCE_DATE_EPOCH
 ARG COMMIT_TAG
 ENV NODE_ENV=production
@@ -50,6 +50,7 @@ WORKDIR /app
 COPY --chown=node:node --exclude=src --exclude=server . .
 # @next/swc is only for next build and for next.config.ts
 # ts-node, @swc/core, and typescript are only needed for build-time type checking and compilation
+# tar and node-gyp are only used while native modules are being installed
 # ace-builds, country-flag-icons and @heroicons subfolders are large module files not needed for production
 # Source map files are not needed for production
 # Remove large module files not needed for production
@@ -58,6 +59,8 @@ COPY --chown=node:node --from=prod-deps \
   --exclude=.pnpm/@swc+core* \
   --exclude=.pnpm/ts-node@* \
   --exclude=.pnpm/typescript@* \
+  --exclude=.pnpm/tar@* \
+  --exclude=.pnpm/node-gyp@* \
   --exclude=**/ace-builds/src-noconflict \
   --exclude=**/ace-builds/src \
   --exclude=**/ace-builds/src-min \
