@@ -1,6 +1,7 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Trivy Container Vulnerability Scan
+# Cron re-registered 26 Dec 2026 after GitHub disabled workflows on this fork (CHG-590).
 
 on:
   workflow_run:
